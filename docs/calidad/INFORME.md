@@ -1,11 +1,11 @@
-# Informe semanal de calidad N° 17
+# Informe semanal de calidad N° 18
 
 | | |
 |---|---|
-| **Fecha** | 2026-11-25 08:20 UTC |
-| **Semana de datos** | 2026-11-16 |
-| **Código evaluado** | 1f0b01e |
-| **Informe anterior** | N° 16 |
+| **Fecha** | 2026-12-01 13:06 UTC |
+| **Semana de datos** | 2026-11-23 |
+| **Código evaluado** | 7a18aca |
+| **Informe anterior** | N° 17 |
 | **Medido según** | SQAP v1.14 |
 
 Autoevaluación automática de la carga semanal: 5 de 5 indicadores de datos dentro de lo aceptable; 0 no conformidades. Los aceptables son los de `metas.json` al crearse el informe; el método está en el SQAP (`docs/calidad/PLAN_DE_CALIDAD.md`).
@@ -13,9 +13,9 @@ Autoevaluación automática de la carga semanal: 5 de 5 indicadores de datos den
 | Indicador | Tipo | Falla | Aceptable | Estado | Lectura |
 |---|---|---|---|---|---|
 | Pruebas de datos dbt superadas | datos | 0 % | 0 % | Cumple | Dentro de lo aceptable: no afecta. |
-| Precios con comparación válida | datos | 2,50 % | 3 % | Cumple | Dentro de lo aceptable: no afecta. |
+| Precios con comparación válida | datos | 1,70 % | 3 % | Cumple | Dentro de lo aceptable: no afecta. |
 | Filas rechazadas | datos | 0,01 % | 1 % | Cumple | Dentro de lo aceptable: no afecta. |
 | Regiones o canales ausentes | datos | 0 | 0 | Cumple | Dentro de lo aceptable: no afecta. |
-| Precios atípicos de la semana | datos | 0,03 % | 0,25 % | Cumple | Dentro de lo aceptable: no afecta. |
+| Precios atípicos de la semana | datos | 0,06 % | 0,25 % | Cumple | Dentro de lo aceptable: no afecta. |
 
 Cada informe se guarda en `docs/calidad/informes/semanales/` y no se edita: un error se corrige en el informe siguiente. Los informes C-1 a C-7 de `docs/calidad/informes/` son la serie de construcción, cerrada.
