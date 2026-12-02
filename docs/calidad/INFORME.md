@@ -1,11 +1,11 @@
-# Informe semanal de calidad N° 19
+# Informe semanal de calidad N° 20
 
 | | |
 |---|---|
-| **Fecha** | 2026-12-02 10:43 UTC |
+| **Fecha** | 2026-12-02 13:02 UTC |
 | **Semana de datos** | 2026-11-23 |
-| **Código evaluado** | fa2a035 |
-| **Informe anterior** | N° 18 |
+| **Código evaluado** | 97cbb2c |
+| **Informe anterior** | N° 19 |
 | **Medido según** | SQAP v1.14 |
 
 Autoevaluación automática de la carga semanal: 5 de 5 indicadores de datos dentro de lo aceptable; 0 no conformidades. Los aceptables son los de `metas.json` al crearse el informe; el método está en el SQAP (`docs/calidad/PLAN_DE_CALIDAD.md`).
