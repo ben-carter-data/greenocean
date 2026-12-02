@@ -1,6 +1,6 @@
 {
-  "generado": "2026-12-02 10:43 UTC",
-  "commit": "fa2a035",
+  "generado": "2026-12-02 13:02 UTC",
+  "commit": "97cbb2c",
   "python": "3.11.18",
   "ruff": {
     "orden": "/tmp/tools/bin/ruff check bi etl agent tests --select E,F,W",
@@ -169,7 +169,7 @@
   "secretos": {
     "orden": "detect-secrets scan $(git ls-files)",
     "version": "1.5.0",
-    "archivos_revisados": 424,
+    "archivos_revisados": 425,
     "candidatos": 32,
     "por_archivo": {
       ".github/workflows/calidad.yml": [
