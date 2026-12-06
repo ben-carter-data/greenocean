@@ -8,6 +8,8 @@ local file with the pointer and download the file of the release when it is miss
 SHA-256 before using it. A local build newer than the pointer (python etl/pipeline.py --local) is kept.
 D-567: a GitHub outage limits anonymous traffic first, so in CI the file comes through the API with the workflow's
 token (GH_TOKEN), and every download is tried again on a timeout or a server error before it fails.
+D-584: the deployed copy of the repository can stay behind main (Streamlit Community Cloud did not pull the commit of
+the load of 1 December 2026), so the panel also reads the pointer that main has on GitHub and follows the newest one.
 
     python bi/served_database.py              download the published file when needed
     python bi/served_database.py --pointer    write the pointer of the local file (the weekly job, after it)
@@ -39,7 +41,13 @@ DOWNLOAD_URL = f"{project.GITHUB_URL}/releases/download/{RELEASE_TAG}/{DATABASE_
 RELEASE_API_URL = (
     f"https://api.github.com/repos/{project.GITHUB_URL.removeprefix('https://github.com/')}/releases/tags/{RELEASE_TAG}"
 )
+POINTER_URL = (
+    f"https://raw.githubusercontent.com/{project.GITHUB_URL.removeprefix('https://github.com/')}"
+    f"/{project.GITHUB_BRANCH}/etl/{POINTER_FILE.name}"
+)
 TIMEOUT_SECONDS = 60
+# D-584: the pointer is a few bytes; a slow answer is not worth holding the page for.
+POINTER_TIMEOUT_SECONDS = 5
 # D-567: five tries, 5 s apart and then twice as long each time (75 s in all): enough for a short outage of GitHub.
 ATTEMPTS, FIRST_PAUSE_SECONDS = 5, 5
 
@@ -73,6 +81,23 @@ def write_pointer(
 
 def read_pointer(pointer_file: Path = POINTER_FILE) -> dict[str, Any] | None:
     return json.loads(pointer_file.read_text(encoding="utf-8")) if pointer_file.exists() else None
+
+
+def read_published_pointer(get: Callable[..., Any] = requests.get) -> dict[str, Any] | None:
+    """D-584: the pointer that main has on GitHub, or None when GitHub does not answer with one."""
+    try:
+        with get(POINTER_URL, timeout=POINTER_TIMEOUT_SECONDS) as answer:
+            answer.raise_for_status()
+            pointer = answer.json()
+    except (requests.RequestException, ValueError):
+        return None
+    return pointer if isinstance(pointer, dict) and {"sha256", "published_at"} <= pointer.keys() else None
+
+
+def newest_pointer(*pointers: dict[str, Any] | None) -> dict[str, Any] | None:
+    """The pointer of the latest load among those known."""
+    known = [pointer for pointer in pointers if pointer]
+    return max(known, key=lambda pointer: datetime.fromisoformat(pointer["published_at"]), default=None)
 
 
 def compare(pointer: dict[str, Any], database_file: Path = DATABASE_FILE) -> str:
@@ -152,9 +177,11 @@ def ensure_database(
     pointer_file: Path = POINTER_FILE,
     get: Callable[..., Any] = requests.get,
     pause: Callable[[float], Any] = time.sleep,
+    published: dict[str, Any] | None = None,
 ) -> str:
-    """Make the local served file the published one when needed; returns what it did."""
-    pointer = read_pointer(pointer_file)
+    """Make the local served file the published one when needed; returns what it did.
+    published: the pointer main has on GitHub (D-584), followed when it is newer than the local one."""
+    pointer = newest_pointer(read_pointer(pointer_file), published)
     if pointer is None:
         return NO_POINTER
     state = compare(pointer, database_file)

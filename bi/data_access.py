@@ -25,6 +25,8 @@ from bi.constants import (
 from etl import etl
 
 # region Constants
+# D-584: how often the panel asks GitHub for the pointer of the latest load.
+POINTER_CHECK_SECONDS = 3600
 NATIONAL_KEY = ["week_start", "product_group", "product", "variety", "quality", "channel", "normalized_unit"]
 # endregion
 
@@ -39,17 +41,28 @@ PRICE_SCOPE: contextvars.ContextVar[str | None] = contextvars.ContextVar("price_
 
 # region Published database and its reads
 @st.cache_resource(show_spinner="Descargando la base de la última carga…")
-def ensure_published_database(pointer_text):
-    """Once per pointer (D-270): the weekly job commits etl/datos.version, so a new load reruns this."""
-    return served_database.ensure_database()
+def ensure_published_database(pointer_text, published_text):
+    """Once per pair of pointers (D-270, D-584): the weekly job commits etl/datos.version, so a new load reruns this."""
+    return served_database.ensure_database(published=json.loads(published_text) if published_text else None)
+
+
+@st.cache_data(ttl=POINTER_CHECK_SECONDS, show_spinner=False)
+def read_published_pointer():
+    """D-584: the pointer main has on GitHub, asked at most once an hour; None (kept for the hour too) when GitHub
+    does not answer, so a panel without network never waits on every page."""
+    return served_database.read_published_pointer()
 
 
 def follow_published_database():
     """Download the database of the latest load when the local one is missing or older; None, or what failed.
     A failed download keeps the local file, if there is one: the panel shows the previous load."""
     pointer = served_database.POINTER_FILE
+    published = read_published_pointer()
     try:
-        ensure_published_database(pointer.read_text(encoding="utf-8") if pointer.exists() else "")
+        ensure_published_database(
+            pointer.read_text(encoding="utf-8") if pointer.exists() else "",
+            json.dumps(published, sort_keys=True) if published else "",
+        )
     except Exception as error:  # no network, or the release is not there yet
         return f"{type(error).__name__}"
     return None

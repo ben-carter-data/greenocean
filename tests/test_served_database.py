@@ -82,6 +82,43 @@ def test_a_download_that_does_not_match_the_pointer_never_replaces_the_database(
     assert not list(tmp_path.glob("*.tmp"))  # the partial download is gone
 
 
+def test_a_newer_pointer_on_github_is_followed_when_the_deployed_copy_is_behind(tmp_path, monkeypatch):
+    """D-584: the deployed copy still has last week's pointer, main already has the new one."""
+    monkeypatch.delenv("GH_TOKEN", raising=False)
+    (tmp_path / "copia").mkdir()
+    (tmp_path / "main").mkdir()
+    last_week = datetime.now(timezone.utc) - timedelta(days=7)
+    behind, _ = published(tmp_path / "copia", body=b"base de la semana pasada", when=last_week)
+    on_github, get = published(tmp_path / "main", body=b"base de esta semana")
+    local = tmp_path / "datos.duckdb"
+    local.write_bytes(b"base de la semana pasada")
+    old = datetime.now(timezone.utc).timestamp() - 8 * 86400
+    os.utime(local, (old, old))
+    assert served_database.ensure_database(local, behind, get=get) == served_database.PRESENT
+    assert (
+        served_database.ensure_database(local, behind, get=get, published=served_database.read_pointer(on_github))
+        == served_database.DOWNLOADED
+    )
+    assert local.read_bytes() == b"base de esta semana"
+
+
+class NotAPointer(Answer):
+    """GitHub answers, but not with a pointer."""
+
+    def json(self):
+        return {"message": "Not Found"}
+
+
+def unreachable(url, **_):
+    """requests.get without network."""
+    raise served_database.requests.ConnectionError("sin red")
+
+
+def test_the_pointer_on_github_is_none_when_github_does_not_give_one():
+    assert served_database.read_published_pointer(get=unreachable) is None
+    assert served_database.read_published_pointer(get=lambda url, **_: NotAPointer(b"")) is None
+
+
 def test_without_a_pointer_nothing_is_downloaded(tmp_path):
     assert (
         served_database.ensure_database(

@@ -2948,6 +2948,58 @@
           "referencia": "D-583"
         }
       ]
+    },
+    {
+      "id": "F-51",
+      "categoria": "operación",
+      "falla": [
+        "El panel publicado siguió mostrando la carga anterior después de una carga en verde",
+        "The public panel kept showing the previous load after a green load"
+      ],
+      "deteccion": [
+        "El autor vio en el panel la fecha del 24 nov cuando ya existía la carga del 1 dic",
+        "The author saw the date of 24 Nov on the panel when the load of 1 Dec already existed"
+      ],
+      "causa": "externa",
+      "causa_raiz": [
+        "Streamlit Cloud no bajó el commit de la carga, y el panel solo leía el puntero de su copia",
+        "Streamlit Cloud did not pull the load's commit, and the panel only read the pointer of its copy"
+      ],
+      "severidad": "media",
+      "contencion": [
+        "El autor reinició la app en Streamlit Cloud y el panel tomó la carga nueva",
+        "The author rebooted the app on Streamlit Cloud and the panel took the new load"
+      ],
+      "correctiva": [
+        "El panel lee el puntero de main en GitHub cada hora y sigue el más reciente",
+        "The panel reads the pointer of main on GitHub every hour and follows the newest"
+      ],
+      "estacion": 15,
+      "caso_real": "D-584",
+      "ocurrencias": [
+        {
+          "fecha": "2026-12-05",
+          "ocurrencia": [
+            "La carga del 1 dic terminó en verde, pero el panel publicado seguía en la del 24 nov.",
+            "The load of 1 Dec ended green, but the public panel stayed on the one of 24 Nov."
+          ],
+          "diagnostico": [
+            "La copia del repositorio en Streamlit Cloud no tenía el commit de la carga.",
+            "The copy of the repository on Streamlit Cloud did not have the load's commit."
+          ],
+          "solucion": [
+            "El panel pregunta a GitHub por el puntero cada hora; el reinicio fue la contención.",
+            "The panel asks GitHub for the pointer every hour; the reboot was the containment."
+          ],
+          "comentario": [
+            "Ninguna alerta saltó porque la carga y la app, cada una por su lado, estaban bien.",
+            "No alert fired because the load and the app, each on its own, were fine."
+          ],
+          "estacion": 15,
+          "estado": "resuelta",
+          "referencia": "D-584"
+        }
+      ]
     }
   ]
 }
