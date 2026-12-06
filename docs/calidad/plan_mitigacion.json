@@ -2896,6 +2896,58 @@
           "referencia": "D-569"
         }
       ]
+    },
+    {
+      "id": "F-50",
+      "categoria": "código",
+      "falla": [
+        "En «Semanal» quedaba un espacio vacío bajo la tabla de «Productos», al lado del mapa",
+        "In «Semanal» an empty space stayed under the «Productos» table, beside the map"
+      ],
+      "deteccion": [
+        "El autor lo vio en el panel público y envió una captura",
+        "The author saw it on the public panel and sent a screenshot"
+      ],
+      "causa": "interna",
+      "causa_raiz": [
+        "El paso 4 se dibuja dentro de un fragmento cuyo bloque no crecía con la columna",
+        "Step 4 is drawn inside a fragment whose block did not grow with the column"
+      ],
+      "severidad": "baja",
+      "contencion": [
+        "Las cifras no cambiaron; solo se veía un espacio vacío en ventanas altas",
+        "The figures did not change; only an empty space showed on tall windows"
+      ],
+      "correctiva": [
+        "El bloque del fragmento toma el resto de la columna; medido en el navegador en siete tamaños",
+        "The fragment's block takes the rest of the column; measured in the browser at seven sizes"
+      ],
+      "estacion": 15,
+      "caso_real": "D-583",
+      "ocurrencias": [
+        {
+          "fecha": "2026-12-06",
+          "ocurrencia": [
+            "Con una ventana de 830 px de alto, el mapa terminaba 80 px más abajo que la tabla.",
+            "On an 830 px tall window, the map ended 80 px below the table."
+          ],
+          "diagnostico": [
+            "El bloque que Streamlit pone alrededor del fragmento no crecía.",
+            "The block Streamlit puts around the fragment did not grow."
+          ],
+          "solucion": [
+            "Una regla de CSS hace crecer ese bloque; el espacio queda en 0 px.",
+            "A CSS rule makes that block grow; the space is now 0 px."
+          ],
+          "comentario": [
+            "Medir la página en varios altos de ventana, no solo en uno.",
+            "Measure the page at several window heights, not only one."
+          ],
+          "estacion": 15,
+          "estado": "resuelta",
+          "referencia": "D-583"
+        }
+      ]
     }
   ]
 }

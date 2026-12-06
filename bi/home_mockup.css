@@ -780,6 +780,9 @@ ul.mock-calc-out li em {font-style:normal;}
    of coverage never runs over the table. */
 .st-key-home_overview [data-testid="stLayoutWrapper"]:has(> .st-key-home_top),.st-key-home_top,.st-key-home_top > [data-testid="stLayoutWrapper"],.st-key-home_top [data-testid="stHorizontalBlock"] {flex:0 0 auto!important;}
 .st-key-home_overview [data-testid="stLayoutWrapper"]:has(> .st-key-home_products),.st-key-home_overview .st-key-home_products {min-height:210px!important;}
+/* D-583: step 4 is drawn inside a fragment (D-532), whose own wrapper did not grow: on a window taller than about
+   780 px the products panel stopped short of the map. The fragment's wrapper takes the rest of the column. */
+.st-key-home_overview [data-testid="stLayoutWrapper"]:has(.st-key-home_products):not(:has(.st-key-home_top)) {flex:1 1 auto!important;}
 /* D-494: up to 1600 px the families leave their little line, so the bar keeps its room beside the channels. */
 @media (min-width:701px) and (max-width:1600px) {
  .stApp .st-key-home_overview .greenocean-mockup .mock-movement-row {grid-template-columns:34px minmax(128px,1.3fr) minmax(60px,2.2fr) 58px 60px 0 14px;}

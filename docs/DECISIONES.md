@@ -4643,3 +4643,9 @@ Desde D-279, el plan de capacidad y escalabilidad es un documento propio: `docs/
 - **Decisión:** la línea sale del borde izquierdo de «Intermedio». «Rechazos» y su etiqueta «inválidas» se corren 10 px a la izquierda para que la línea baje por el espacio entre los textos de «Staging» e «Intermedio», sin tocar ninguno; medido en el navegador en español y en inglés. La versión vertical ya mostraba «Rechazos» bajo «Intermedio» y no cambia.
 - **Descartado:** llevar «Rechazos» bajo la columna de «Intermedio», porque la línea cruzaría sus textos.
 - **Capturas:** M-4 se toma de nuevo en español y en inglés.
+
+## D-583 · «Productos» llega hasta el final del mapa en «Semanal»
+- **Pedido del autor:** en «Semanal» quedaba un espacio vacío bajo la tabla de «Productos», al lado del mapa.
+- **Causa:** el paso 4 se dibuja dentro de un fragmento (D-532), y Streamlit lo envuelve en un bloque propio que no crecía. Con una ventana de más de unos 780 px de alto, el mapa sigue creciendo y el recuadro de «Productos» se quedaba corto.
+- **Decisión:** el bloque del fragmento toma el resto de la columna (`bi/home_mockup.css`), así la tabla gana ese alto. Medido en la app publicada, con la vista Profesional: el espacio pasa de 80 a 0 px en 1459 × 830, de 108 a 0 en 1459 × 900, de 208 a 0 en 1459 × 1000 y de 44 a 0 en 1280 × 800; en 1459 × 707 y 1459 × 760 ya era 0 y no cambia, y la página sigue sin scroll. Con la ventana angosta (860 px), donde los paneles se apilan, nada cambia.
+- **Descartado:** fijar la altura de la tabla con otra fórmula según el alto de la ventana, que vuelve a descuadrarse en cuanto cambia la altura del mapa.
