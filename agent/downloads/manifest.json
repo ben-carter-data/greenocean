@@ -2,16 +2,16 @@
   "wholesale_2026.csv": {
     "source": "wholesale",
     "year": 2026,
-    "hash": "a6b76e72d13831ce823f9e6f16a022ae6e631c5990840ad6d36926c8d23cf510",
-    "bytes": 38275308,
-    "downloaded_at": "2026-12-01T13:01:53"
+    "hash": "aa832dce8c00c153786b373738c6a0b3f950b62d9c261d28b30138dad410bc35",
+    "bytes": 39186698,
+    "downloaded_at": "2026-12-08T13:01:10"
   },
   "consumer_2026.csv": {
     "source": "consumer",
     "year": 2026,
-    "hash": "0225ecd324a9e28415a97b9775f988f55b3b22bf537c337c08897c5ebca5635e",
-    "bytes": 54401903,
-    "downloaded_at": "2026-12-01T13:02:47"
+    "hash": "734af0a2b3b71495bc55fc4d83113894ee9289ba3cf398cc0ee931415712fc1c",
+    "bytes": 55508836,
+    "downloaded_at": "2026-12-08T13:01:14"
   },
   "wholesale_2022.csv": {
     "source": "wholesale",
