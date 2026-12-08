@@ -4,14 +4,14 @@
     "year": 2026,
     "hash": "aa832dce8c00c153786b373738c6a0b3f950b62d9c261d28b30138dad410bc35",
     "bytes": 39186698,
-    "downloaded_at": "2026-12-08T13:01:10"
+    "downloaded_at": "2026-12-08T23:28:39"
   },
   "consumer_2026.csv": {
     "source": "consumer",
     "year": 2026,
     "hash": "734af0a2b3b71495bc55fc4d83113894ee9289ba3cf398cc0ee931415712fc1c",
     "bytes": 55508836,
-    "downloaded_at": "2026-12-08T13:01:14"
+    "downloaded_at": "2026-12-08T23:28:42"
   },
   "wholesale_2022.csv": {
     "source": "wholesale",
