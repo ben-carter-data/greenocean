@@ -181,6 +181,15 @@
         "cerrada",
         "closed"
       ]
+    },
+    {
+      "informe": 26,
+      "serie": "semanal",
+      "indicador": "atipicos_pct",
+      "fecha": "2026-12-15",
+      "causa": "",
+      "accion": "",
+      "estado": ""
     }
   ]
 }
