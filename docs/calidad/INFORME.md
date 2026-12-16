@@ -1,11 +1,11 @@
-# Informe semanal de calidad N° 26
+# Informe semanal de calidad N° 27
 
 | | |
 |---|---|
-| **Fecha** | 2026-12-15 13:04 UTC |
+| **Fecha** | 2026-12-16 05:52 UTC |
 | **Semana de datos** | 2026-12-07 |
-| **Código evaluado** | c4e1d6a |
-| **Informe anterior** | N° 25 |
+| **Código evaluado** | 7cfb36e |
+| **Informe anterior** | N° 26 |
 | **Medido según** | SQAP v1.14 |
 
 Autoevaluación automática de la carga semanal: 4 de 5 indicadores de datos dentro de lo aceptable; 1 no conformidades. Los aceptables son los de `metas.json` al crearse el informe; el método está en el SQAP (`docs/calidad/PLAN_DE_CALIDAD.md`).
