@@ -199,6 +199,15 @@
       "causa": "",
       "accion": "",
       "estado": ""
+    },
+    {
+      "informe": 28,
+      "serie": "semanal",
+      "indicador": "atipicos_pct",
+      "fecha": "2026-12-16",
+      "causa": "",
+      "accion": "",
+      "estado": ""
     }
   ]
 }
