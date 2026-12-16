@@ -1,13 +1,13 @@
 {
-  "generado": "2026-12-15 13:04 UTC",
-  "commit": "c4e1d6a",
+  "generado": "2026-12-16 05:52 UTC",
+  "commit": "7cfb36e",
   "python": "3.11.18",
   "ruff": {
     "orden": "/tmp/tools/bin/ruff check bi etl agent tests --select E,F,W",
     "version": "ruff 0.17.2",
-    "errores": 1529,
+    "errores": 1527,
     "por_codigo": {
-      "E501": 1529
+      "E501": 1527
     },
     "errores_sin_largo_de_linea": 0,
     "formato": {
@@ -28,7 +28,7 @@
   },
   "cobertura": {
     "orden": "pytest -q -m \"not rendimiento\" --cov=bi --cov=etl --cov=agent (los grupos de pruebas.yml, combinados)",
-    "pruebas_ok": 1522,
+    "pruebas_ok": 1523,
     "pruebas_omitidas": 14,
     "salida": 0,
     "total": 96.0,
@@ -53,7 +53,7 @@
       "bi/alerts.py": 100.0,
       "bi/app_bpmn.py": 100.0,
       "bi/app_diagrams.py": 96.5,
-      "bi/app_frame.py": 97.1,
+      "bi/app_frame.py": 97.0,
       "bi/app_style.py": 100.0,
       "bi/architecture.py": 99.4,
       "bi/ba_trends.py": 97.7,
@@ -101,7 +101,7 @@
       "bi/page_documents.py": 99.3,
       "bi/page_engineering.py": 98.0,
       "bi/page_quality.py": 91.4,
-      "bi/page_weekly.py": 92.5,
+      "bi/page_weekly.py": 92.2,
       "bi/price_export.py": 98.0,
       "bi/project.py": 100.0,
       "bi/quality.py": 87.2,
@@ -169,7 +169,7 @@
   "secretos": {
     "orden": "detect-secrets scan $(git ls-files)",
     "version": "1.5.0",
-    "archivos_revisados": 431,
+    "archivos_revisados": 432,
     "candidatos": 32,
     "por_archivo": {
       ".github/workflows/calidad.yml": [
@@ -250,7 +250,7 @@
     }
   },
   "pruebas": {
-    "pruebas": 1536,
+    "pruebas": 1537,
     "archivos_de_prueba": 88
   },
   "datos": {
@@ -270,11 +270,11 @@
     "series_activas": 1283,
     "series_con_dato": 844,
     "pct_series_con_dato": 65.8,
-    "dias_desde_ultima_semana": 2,
-    "dias_desde_ultima_carga": 0,
+    "dias_desde_ultima_semana": 3,
+    "dias_desde_ultima_carga": 1,
     "filas_leidas": 2604131,
     "filas_rechazadas": 201,
     "pct_rechazadas": 0.008,
-    "medido": "2026-12-15"
+    "medido": "2026-12-16"
   }
 }
