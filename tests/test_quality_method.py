@@ -395,18 +395,20 @@ def test_d333_the_reports_tab_filters_by_year_month_week_and_search_and_links_ea
 
 
 # region Non-conformities, mitigation and external incidents (D-334)
-def test_d334_every_nonconformity_of_the_reports_is_registered_and_the_author_writes_action_and_state(
-    construction_series,
-):
+def test_d334_every_nonconformity_of_the_reports_is_registered_and_the_author_writes_action_and_state():
     folder = quality_metrics.FOLDER
     records = quality_metrics.read(folder / "no_conformidades.json")["registros"]
     found = {
-        (report["numero"], row["clave"])
-        for report in quality_metrics.read_reports()
+        (series, report["numero"], row["clave"])
+        for series in (quality_metrics.SERIES_BUILD, quality_metrics.SERIES_WEEKLY)  # D-431: two series, own numbers
+        for report in quality_metrics.read_reports(series)
         for row in report["indicadores"]
         if row["estado"] in ("urgente", "critico")
     }
-    assert {(item["informe"], item["indicador"]) for item in records} == found
+    registered = {
+        (item.get("serie", quality_metrics.SERIES_BUILD), item["informe"], item["indicador"]) for item in records
+    }
+    assert registered == found
     for item in records:  # the author's to write: both empty, or both written in the two languages (D-419)
         written = (item["accion"], item["estado"])
         assert written == ("", "") or all(isinstance(text, list) and len(text) == 2 and all(text) for text in written)
