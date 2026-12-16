@@ -91,7 +91,6 @@ from bi.page_weekly import (  # noqa: E402
     NOTHING_MOVED,  # noqa: F401  read by the tests through this module
     read_cached_filter_options,  # noqa: F401  read by the tests through this module
     build_movement_proportions,  # noqa: F401  read by the tests through this module
-    build_steps_css,  # noqa: F401  read by the tests through this module
     compare_same_regions,  # noqa: F401  read by the tests through this module
     read_home_model,  # noqa: F401  read by the tests through this module
     sign_test_p_value,  # noqa: F401  read by the tests through this module
@@ -347,8 +346,7 @@ from bi.constants import (  # noqa: E402  D-541: the fixed names live in bi/cons
     ATTRIBUTION_TEXT,
     KPI_PRESENTATION,  # noqa: F401  read by the tests through this module
     HOME_LINK_PARAMETERS,  # noqa: F401  read by the tests through this module
-    HOME_REGION_DONE,  # noqa: F401  read by the tests through this module
-    HOME_FAMILY_DONE,  # noqa: F401  read by the tests through this module
+    HOME_STARTED,  # noqa: F401  read by the tests through this module
     ADMIN_UNLOCKED,  # noqa: F401  read by the tests through this module
     FOLDER_DOCUMENTS,  # noqa: F401  read by the tests through this module
     FOLDER_ORDER,

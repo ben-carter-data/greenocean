@@ -222,7 +222,7 @@ def open_as_professional():
 def test_d423_volver_goes_back_to_the_previous_page_of_the_visit_with_its_state():
     app = open_as_professional()
     # the Dashboard with its steps done and the search already used (D-372)
-    app.session_state["home_region_done"] = app.session_state["home_family_done"] = True
+    app.session_state["home_started"] = True
     app.session_state["home_searched"] = True
     app.run()
     assert not app.exception
@@ -266,7 +266,7 @@ def test_d423_the_history_kept_across_a_reload_takes_only_well_formed_steps(monk
     good = {
         "window": "Negocio",
         "params": {"vista": dashboard.PAGE_CHANNELS},
-        "state": {"home_region_done@ODEPA": True},
+        "state": {"home_searched@ODEPA": True},
     }
     sneaky = {"window": "Negocio", "params": {}, "state": {"admin_unlocked": True}}
     dashboard.restore_kept_history({"p": "profesional", "h": [good, sneaky, "x", {"window": 3}]})

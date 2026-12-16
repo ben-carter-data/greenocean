@@ -54,13 +54,9 @@ from bi.constants import (
     FOLDER_TILES,
     HISTORY_LIMIT,
     HISTORY_STATE_KEYS,
-    HOME_FAMILY_DONE,
-    HOME_FLASH,
     HOME_LINK_PARAMETERS,
     HOME_PAGE,
-    HOME_REGION_DONE,
-    HOME_SEARCHED,
-    HOME_STEP_PARAMETER,
+    HOME_STARTED,
     KPI_PARAMETER,
     KPI_PRESENTATION,
     LANDING_STATE,
@@ -328,19 +324,17 @@ def current_view_name():
     return tr("Autor") if st.session_state.get(ADMIN_UNLOCKED) else tr("Profesional")
 
 
-def reset_home_steps():
-    """D-531: «Semanal» back to its initial state: every step waits again, in every channel, and the address names
-    no region, week, family, alert or channel."""
-    for key in list(st.session_state.keys()):
-        if str(key).split('@')[0] in (HOME_REGION_DONE, HOME_FAMILY_DONE, HOME_FLASH, HOME_SEARCHED):
-            st.session_state.pop(key, None)
-    for name in (*HOME_LINK_PARAMETERS, HOME_STEP_PARAMETER):
+def reset_home():
+    """D-531, D-585: «Semanal» back to its initial view, all of Chile and the whole basket: the address names no region,
+    week, family, alert or channel, and the next time it is drawn it forgets the choices (start_home)."""
+    st.session_state.pop(HOME_STARTED, None)
+    for name in HOME_LINK_PARAMETERS:
         st.query_params.pop(name, None)
 
 
 def choose_profile(profile, role=None):
     st.session_state.pop(CHANGE_VIEW, None)
-    reset_home_steps()  # D-531: a new view starts the dashboard from the beginning
+    reset_home()  # D-531: a new view starts the dashboard from the beginning
     st.session_state[PROFILE_STATE] = profile
     if role:
         st.session_state[ROLE_STATE] = role

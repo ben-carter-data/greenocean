@@ -2168,10 +2168,7 @@ PAGES = {
     "Opcional: sin elegir, se ven todos los canales. Cada canal muestra su última semana publicada y la mediana del cambio de sus precios comparables frente a la anterior. Con una región elegida, solo los canales que publican ahí, con sus cifras.": "Optional: without a choice, every channel is shown. Each channel shows its latest published week and the median change of its comparable prices against the one before. With a region chosen, only the channels that publish there, with their figures.",
     "Mediana de {n} precios comparables frente a su semana anterior": "Median of {} comparable prices against its previous week",
     "Productos": "Products",  # D-492: the name of step 3
-    "Elige primero una región": "Choose a region first",
-    "Elige primero una familia": "Choose a family first",
     "Todo Chile": "All of Chile",
-    "Clic en una región o en": "Click a region or",
     "Viendo: {} · Ver todo Chile": "Showing: {} · See all of Chile",
     "Precios por región": "Prices by region",
     "¿Hacia dónde se movieron los precios?": "Which way did prices move?",

@@ -571,7 +571,6 @@ EN = {
     "{}: más de {}×": "{}: more than {}×",
     # D-491: the help of the alert line between steps 2 and 3
     "Pulsa de nuevo para ver todos los productos.": "Press again to see every product.",
-    "Elige primero una familia.": "Choose a family first.",
     "▲ {} alzas fuertes": "▲ {} sharp rises",
     "▲ 1 alza fuerte": "▲ 1 sharp rise",
     "▼ {} bajas fuertes": "▼ {} sharp drops",

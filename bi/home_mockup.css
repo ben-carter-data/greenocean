@@ -612,7 +612,6 @@ ul.mock-calc-out li em {font-style:normal;}
 .mock-basket:hover {background:color-mix(in srgb,__ACCENT__ 9%,__PANEL__);}
 .mock-basket strong {font-weight:600;}
 .mock-basket-art {width:14px;height:14px;border-radius:4px;background:__ACCENT__;justify-self:center;}
-.mock-lock {position:static;z-index:5;display:inline-flex;align-items:center;gap:8px;padding:6px 14px;border-radius:999px;font-size:12.5px;font-weight:500;color:__INK__;background:__PANEL__;border:1px solid __BORDER__;box-shadow:0 4px 14px rgba(0,0,0,.25);}
 .st-key-home_channels,.st-key-home_families,.st-key-home_products {position:relative;}
 /* D-372: the search in a luminous light blue, a little bigger, with a soft glow that pulses while nobody has typed;
    it stops on a click or a letter, and never moves when the system asks for reduced motion. */
@@ -620,11 +619,9 @@ ul.mock-calc-out li em {font-style:normal;}
 .st-key-home_products_search input {font-size:14px!important;}
 .st-key-home_products_search svg,.st-key-home_products_search [data-testid="stIconMaterial"] {color:__SEARCH__!important;fill:__SEARCH__!important;font-size:20px!important;}
 .st-key-home_products_search [data-testid="stTextInputRootElement"] {animation:mock-search-glow 2.4s ease-in-out infinite;}
-.st-key-home_products_search:focus-within [data-testid="stTextInputRootElement"],.st-key-home_products_search:has(input:not(:placeholder-shown)) [data-testid="stTextInputRootElement"],.st-key-home_products_search:has(input:disabled) [data-testid="stTextInputRootElement"] {animation:none!important;}
+.st-key-home_products_search:focus-within [data-testid="stTextInputRootElement"],.st-key-home_products_search:has(input:not(:placeholder-shown)) [data-testid="stTextInputRootElement"] {animation:none!important;}
 @keyframes mock-search-glow {0%,100% {box-shadow:0 0 0 0 color-mix(in srgb,__SEARCH__ 0%,transparent);} 50% {box-shadow:0 0 14px 3px color-mix(in srgb,__SEARCH__ 55%,transparent);}}
-@keyframes mock-unlock {0% {box-shadow:0 0 0 0 color-mix(in srgb,__ACCENT__ 70%,transparent);} 60% {box-shadow:0 0 0 6px color-mix(in srgb,__ACCENT__ 25%,transparent);} 100% {box-shadow:0 0 0 0 transparent;}}
-@media (prefers-reduced-motion:reduce) {.st-key-home_families,.st-key-home_products,.st-key-home_products_search [data-testid="stTextInputRootElement"] {animation:none!important;}}
-.st-key-home_channels > [data-testid="stElementContainer"]:has(.mock-lock),.st-key-home_families > [data-testid="stElementContainer"]:has(.mock-lock),.st-key-home_products > [data-testid="stElementContainer"]:has(.mock-lock) {position:absolute!important;inset:0;z-index:6;display:flex;align-items:center;justify-content:center;pointer-events:none;margin:0!important;}
+@media (prefers-reduced-motion:reduce) {.st-key-home_products_search [data-testid="stTextInputRootElement"] {animation:none!important;}}
 
 /* D-407: one screen down to 1280 x 800 (RNF-06). Under 860 px of height the family rows get thinner, the fixed line
    over the products table leaves (each row keeps its «Ver cálculo») and the table takes what the window leaves. */
@@ -842,3 +839,6 @@ ul.mock-calc-out li em {font-style:normal;}
 /* D-522: the package a row compares, under the product. */
 [data-testid="stDialog"] .mock-package {max-width:min(80%,720px);}  /* D-528: the enlarged table has room for the whole package */
 .mock-package {display:inline-block;max-width:min(52%,330px);margin-left:6px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;vertical-align:bottom;font-size:10.5px;line-height:1.3;color:var(--mock-muted);cursor:help;}
+/* D-585: a long package is one unbroken line; without this it widened the column and pushed the prices out of sight. The
+   product takes what the other columns leave, and the package is cut with «…» inside it. */
+.st-key-home_overview .mock-products-table th:first-child,.st-key-home_overview .mock-products-table td:first-child {width:100%;min-width:120px;max-width:0;}

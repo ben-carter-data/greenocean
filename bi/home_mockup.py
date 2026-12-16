@@ -73,7 +73,6 @@ STEP_TEXTS = {
     3: 'Elige una familia',
     4: 'Productos',  # D-492: the reader knows the products are there to be looked at
 }
-LOCK_TEXTS = {2: 'Elige primero una región', 3: 'Elige primero una región', 4: 'Elige primero una familia'}
 SEARCH_DARK, SEARCH_LIGHT = '#39ff14', '#00a83a'  # D-450: fluorescent green
 QUESTION = '¿Qué familias de alimentos subieron y bajaron?'
 ALERT_LEVEL_CLASSES = {
@@ -458,7 +457,7 @@ def region_layout(geometry):
 # endregion
 
 
-# region Steps and locks
+# region Steps
 def step_chip(step, texts=None):
     """D-352: the number of the panel in the reading order, before its kicker. D-372: the number in a big circle of
     colour, its text at a readable size."""
@@ -475,16 +474,6 @@ def panel_hint(title, body, extra=''):
         f'<i aria-hidden="true">i</i>'
         f'<span class="mock-hint-body" role="tooltip"><span class="mock-hint-title">{esc(title)}</span>{body}</span></span>'
     )
-
-
-def lock_overlay(step, texts=None):
-    """D-352: the padlock and the sentence over a panel the reader cannot use yet."""
-    lock = (
-        '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" '
-        'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/>'
-        '<path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>'
-    )
-    return f'<div class="mock-lock" role="note">{lock}<span>{esc((texts or LOCK_TEXTS)[step])}</span></div>'
 
 
 # endregion
@@ -564,9 +553,7 @@ def basket_median(rows):
 
 
 # region The regional map
-def regional_map(
-    rows, region_link, week_label, previous_label, selected_region=None, step=None, all_link=None, prompt=False
-):
+def regional_map(rows, region_link, week_label, previous_label, selected_region=None, step=None, all_link=None):
     """Chile in real proportions; a line from a dot inside each region to its row.
 
     The badge is the share of comparable price series in the dominant direction,
@@ -638,8 +625,7 @@ def regional_map(
     )
     button = ''
     if all_link:
-        scope = 'Clic en una región o en <b>Todo Chile</b>' if prompt else scope
-        chosen = ' selected' if not selected_region and not prompt else ''
+        chosen = ' selected' if not selected_region else ''
         button = f'<a class="mock-all-chile{chosen}" href="{esc(all_link)}" target="_self">Todo Chile</a>'
     return (
         '<section class="mock-regional" id="pulso-regional"><div class="mock-step-row">'

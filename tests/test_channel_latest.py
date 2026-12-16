@@ -107,8 +107,9 @@ def test_d365_the_table_is_served_and_documented():
 def test_d405_a_channel_page_is_the_panorama_with_that_channel_and_the_panorama_keeps_its_own():
     app = AppTest.from_file(DASHBOARD_FILE, default_timeout=120)
     app.session_state["visitor_profile"] = "profesional"
-    # D-494: an old address of the channel page opens «Semanal» with that channel chosen in step 2
-    app.query_params.update({"vista": dashboard.PAGE_CHANNELS, "canal": "Feria libre"})
+    # D-494: the old name of the channel page opens «Semanal» with that channel chosen in step 2
+    app.session_state["home_started"] = True  # D-585: else the address does not count
+    app.query_params.update({"vista": dashboard.PAGE_CHANNELS, "canal": "Feria libre", "familia": "Frutas"})
     app.run()
     assert not app.exception
     page = " ".join(block.value for block in app.markdown)
@@ -169,6 +170,7 @@ def test_d494_what_a_channel_holds_is_said_under_its_name_and_matches_the_data()
 def test_d406_a_channel_that_covers_some_families_says_which_read_from_the_data():
     app = AppTest.from_file(DASHBOARD_FILE, default_timeout=120)
     app.session_state["visitor_profile"] = "profesional"
+    app.session_state["home_started"] = True  # D-585: else the address does not count
     app.query_params.update({"vista": dashboard.PAGE_CHANNELS, "canal": "Panadería"})
     app.run()
     assert not app.exception
@@ -193,8 +195,7 @@ def test_d494_a_channel_is_chosen_in_place_like_a_region_or_a_family():
 def test_d452_a_channel_behaves_exactly_like_the_dashboard_and_never_folds():
     app = AppTest.from_file(DASHBOARD_FILE, default_timeout=120)
     app.session_state["visitor_profile"] = "profesional"
-    app.session_state["home_region_done@Feria libre"] = True
-    app.session_state["home_family_done@Feria libre"] = True
+    app.session_state["home_started"] = True  # D-585: else the address does not count
     app.query_params.update({"vista": dashboard.PAGE_CHANNELS, "canal": "Feria libre", "familia": "Frutas"})
     app.run()
     assert not app.exception

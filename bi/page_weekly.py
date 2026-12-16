@@ -17,7 +17,6 @@ from bi import (
     alerts,
     channel_icons,
     channel_latest,
-    charts,
     data_terms,
     home_mockup,
     i18n,
@@ -43,12 +42,10 @@ from bi.constants import (
     DEFAULT_TOP_N,
     DROP,
     DROP_LEVELS,
-    HOME_FAMILY_DONE,
-    HOME_FLASH,
+    HOME_CHOICE_KEYS,
     HOME_LINK_PARAMETERS,
-    HOME_REGION_DONE,
     HOME_SEARCHED,
-    HOME_STEP_PARAMETER,
+    HOME_STARTED,
     PAGE_DOCUMENTATION,
     PAGE_HOME,
     PAGE_OPERATIONS,
@@ -155,6 +152,18 @@ def build_movement_proportions(rows):
     )
 
 
+def start_home():
+    """D-531, D-585: the first time «Semanal» is drawn in a session, and after a profile change, it opens on all of Chile
+    and the whole basket: what the address or an earlier choice said does not count."""
+    if st.session_state.get(HOME_STARTED):
+        return
+    st.session_state[HOME_STARTED] = True
+    for key in [key for key in st.session_state if str(key).split('@')[0] in HOME_CHOICE_KEYS]:
+        del st.session_state[key]
+    for name in HOME_LINK_PARAMETERS:
+        st.query_params.pop(name, None)
+
+
 def apply_home_link_click():
     """Turn a captured map or family click into the same query parameters its link
     carried, without navigating; the rest of the page reads them as before."""
@@ -165,25 +174,11 @@ def apply_home_link_click():
     if not clicked:
         return
     parameters = parse_qs(clicked.lstrip("?"))
-    step = (parameters.get(HOME_STEP_PARAMETER) or [None])[0]
-    if step == "region" and not st.session_state.get(scoped(HOME_REGION_DONE)):
-        st.session_state[scoped(HOME_REGION_DONE)] = True
-        st.session_state[scoped(HOME_FLASH)] = "families"  # the panel that just opened lights up for a moment
-    elif step == "family" and not st.session_state.get(scoped(HOME_FAMILY_DONE)):
-        st.session_state[scoped(HOME_REGION_DONE)] = True
-        st.session_state[scoped(HOME_FAMILY_DONE)] = True
-        st.session_state[scoped(HOME_FLASH)] = "products"
     for name in HOME_LINK_PARAMETERS:
         if parameters.get(name):
             st.query_params[name] = parameters[name][0]
         else:
             st.query_params.pop(name, None)
-    # D-531: a channel link (step 2) carries the steps already done into the scope of the channel it opens
-    if not step and parameters.get('_home_region'):
-        channel = (parameters.get(CHANNEL_PARAMETER) or [None])[0]
-        for name in (HOME_REGION_DONE, HOME_FAMILY_DONE):
-            if st.session_state.get(scoped(name)):
-                st.session_state[name if channel is None else f'{name}@{channel}'] = True
 
 
 def apply_home_focus(options):
@@ -226,29 +221,6 @@ def scope_path():
     channel = current_channel()
     path = build_view_path(WINDOW_OF_VIEW[PAGE_HOME], PAGE_HOME)
     return path if channel is None else f"{path} › {data_terms.term(channel)}"
-
-
-def build_steps_css(palette, region_open, family_open, flash, searched=False):
-    """D-352: a panel that waits for the step before it is dimmed and cannot be used; the one that has just opened lights
-    up for a moment. Panels 2 and 3 are the containers «home_families» and «home_products». D-372: the search stops
-    glowing once someone typed in it."""
-    rules = []
-    if searched:
-        rules.append(SEARCH_STILL_CSS)
-    for container, opened in (
-        ("home_channels", region_open),
-        ("home_families", region_open),
-        ("home_products", family_open),
-    ):
-        if not opened:
-            rules.append(
-                f".st-key-{container} > *:not(:has(.mock-lock)) "
-                "{opacity:.38;pointer-events:none;filter:saturate(.4);user-select:none;}"
-            )
-    if flash in ("families", "products"):
-        target = "home_families" if flash == "families" else "home_products"
-        rules.append(f".st-key-{target} {{animation:mock-unlock 1.6s ease-out 1; border-radius:12px;}}")
-    return "<style>" + "".join(rules) + "</style>" if rules else ""
 
 
 # endregion
@@ -738,14 +710,14 @@ def find_alert_level(distance, rise=True):
     return next((label, icon, status) for floor, label, icon, status in levels if distance >= floor)
 
 
-def show_alert_buttons(week, family, family_open, alert, prefix, region=None):
-    """D-491: the sharp rises (red) and the sharp drops (green) of the chosen family, or of the whole basket; they wake
-    up once a family is chosen (D-352). One shows only those products, and pressing it again brings back every product.
+def show_alert_buttons(week, family, alert, prefix, region=None):
+    """D-491: the sharp rises (red) and the sharp drops (green) of the chosen family, or of the whole basket.
+    One shows only those products, and pressing it again brings back every product.
     The count is of the place chosen: national, like K6 (D-477, D-489), or of the region (D-499). D-498: drawn by the
     panel and by the enlarged table, each with its keys; it returns the one pressed, and the caller remembers it."""
     now = read_place_alerts(region)
     now = now[now["week_start"] == pd.Timestamp(week)] if not now.empty else now
-    if family_open and family not in (None, ALL_VALUES) and not now.empty:
+    if family != ALL_VALUES and not now.empty:
         now = now[now["product_group"] == family]
     counts = {
         RISE: int((now["variation"] > 0).sum()) if not now.empty else 0,
@@ -770,28 +742,26 @@ def show_alert_buttons(week, family, family_open, alert, prefix, region=None):
             tr("Pulsa de nuevo para ver todos los productos.")
             if on
             else alerts.describe_kind(direction == RISE, not is_public_profile(), bool(region))
-            if family_open
-            else tr("Elige primero una familia.")
         )
         if st.button(
             label,
             key=key,
             type="primary" if on else "secondary",
-            disabled=not family_open or not counts[direction],
+            disabled=not counts[direction],
             help=help_text,
         ):
             pressed = direction
     return pressed
 
 
-def show_alert_line(week, family, family_open, alert, region=None, rerun_scope="app"):
+def show_alert_line(week, family, alert, region=None, rerun_scope="app"):
     """D-491: between steps 2 and 3, a thin line with the alert buttons, which show only those products in step 3.
     D-492: the search sits on the same line and never leaves: with a kind of alert chosen it looks only among those
     alerts. D-497: beside it, the filter by direction; an alert already shows one direction, so the filter rests at
     «Todo» while it is chosen and the two never contradict each other. D-532: drawn inside the fragment of step 4,
     a press reruns only that fragment."""
     with st.container(key="home_alert_line", horizontal=True, gap="small", vertical_alignment="center"):
-        pressed = show_alert_buttons(week, family, family_open, alert, "home", region)
+        pressed = show_alert_buttons(week, family, alert, "home", region)
         if pressed:
             if pressed == alert:
                 st.query_params.pop("alerta", None)
@@ -809,7 +779,6 @@ def show_alert_line(week, family, family_open, alert, region=None, rerun_scope="
             label_visibility="collapsed",
             type="search",
             live=True,
-            disabled=not family_open,
         )
         if alert:
             st.session_state["home_products_direction"] = PRODUCT_DIRECTIONS[0]
@@ -818,7 +787,7 @@ def show_alert_line(week, family, family_open, alert, region=None, rerun_scope="
             PRODUCT_DIRECTIONS,
             key="home_products_direction",
             label_visibility="collapsed",
-            disabled=not family_open or bool(alert),
+            disabled=bool(alert),
         )
 
 
@@ -871,7 +840,7 @@ def draw_products_window(family, average, scope, family_rows, week, model, regio
     if alert:
         st.session_state["dialog_products_direction"] = PRODUCT_DIRECTIONS[0]
     with st.container(horizontal=True, vertical_alignment="center", key="dialog_products_filters"):
-        pressed = show_alert_buttons(week, family, True, alert, "dialog", region)
+        pressed = show_alert_buttons(week, family, alert, "dialog", region)
         if pressed:
             st.session_state["dialog_products_alert"] = None if pressed == alert else pressed
             st.rerun(scope="fragment")
@@ -1038,16 +1007,14 @@ def alert_download_rows(week, family, alert, query, region, family_rows):
 
 
 # region The page
-def build_overview_link(week, chosen_region, chosen_family, step=None, alert=None):
-    """The address of «Semanal» on a region, a family, a step or an alert of the week shown."""
+def build_overview_link(week, chosen_region, chosen_family, alert=None):
+    """The address of «Semanal» on a region, a family or an alert of the week shown."""
     address = scope_address()  # D-405: a channel page links to itself
     parameters = {'_home_region': chosen_region or ALL_VALUES, '_home_week': week}
     if chosen_family:
         parameters['familia'] = chosen_family
     if alert:
         parameters['alerta'] = alert
-    if step:
-        parameters[HOME_STEP_PARAMETER] = step
     return address + ('&' if '?' in address else '?') + urlencode(parameters)
 
 
@@ -1064,28 +1031,17 @@ def build_channel_link(region, family, chosen_channel):
 def show_products(alert, choices):
     """Step 4: the products of the chosen family, or the alerts table when an alert is chosen (D-541: the page's
     choices arrive in `choices`, the same values this part read inside the page before)."""
-    week, region, family, family_open = choices['week'], choices['region'], choices['family'], choices['family_open']
-    products_family, model, scope, place = (
-        choices['products_family'],
-        choices['model'],
-        choices['scope'],
-        choices['place'],
-    )
+    week, region, family = choices['week'], choices['region'], choices['family']
+    model, scope, place = choices['model'], choices['scope'], choices['place']
     averages, updated = choices['averages'], choices['updated']
     with st.container(key='home_products'):
         query = st.session_state.get('home_products_search', '').strip()  # D-492: typed in the alert line
-        if not family_open:
-            st.markdown(f'<div class="greenocean-mockup">{home_mockup.lock_overlay(4)}</div>', unsafe_allow_html=True)
-        rows = [
-            row
-            for row in model['family_rows']
-            if products_family == ALL_VALUES or row['product_group'] == products_family
-        ]
+        rows = [row for row in model['family_rows'] if family == ALL_VALUES or row['product_group'] == family]
         family_rows = list(rows)
         average = (
             home_mockup.basket_median(model['family_rows'])
-            if products_family == ALL_VALUES
-            else next((value for name, value, _ in averages if name == products_family), None)
+            if family == ALL_VALUES
+            else next((value for name, value, _ in averages if name == family), None)
         )
         direction = st.session_state.get('home_products_direction', PRODUCT_DIRECTIONS[0])  # D-497: alert line
         total = len(rows)
@@ -1101,8 +1057,8 @@ def show_products(alert, choices):
             coverage = model.get('family_coverage', {})
             stats = (
                 {key: sum(item.get(key, 0) for item in coverage.values()) for key in ('available', 'comparable')}
-                if products_family == ALL_VALUES
-                else coverage.get(products_family) or {}
+                if family == ALL_VALUES
+                else coverage.get(family) or {}
             )
             note = home_mockup.products_note(published, stats.get('available', 0) - stats.get('comparable', 0))
             for row in family_rows:
@@ -1114,9 +1070,7 @@ def show_products(alert, choices):
                 + (
                     home_mockup.alert_heading(step=4, region=place)
                     if alert
-                    else home_mockup.products_heading(
-                        products_family or 'Sin familia', average, scope, len(rows), total, note, step=4
-                    )
+                    else home_mockup.products_heading(family, average, scope, len(rows), total, note, step=4)
                 )
                 + '</div>',
                 unsafe_allow_html=True,
@@ -1131,7 +1085,7 @@ def show_products(alert, choices):
                     week,
                     updated,
                     published,
-                    describe_price_filters(region, current_channel(), products_family, direction, query, alert),
+                    describe_price_filters(region, current_channel(), family, direction, query, alert),
                     'home',
                 )
             enlarge = st.button(
@@ -1154,7 +1108,7 @@ def show_products(alert, choices):
                 query.strip(),
                 None if region == ALL_VALUES else region,
                 published,
-                show_family=products_family == ALL_VALUES,
+                show_family=family == ALL_VALUES,
                 empty_note=NOTHING_MOVED.get(direction, ''),
             )
             + '</div>'
@@ -1172,7 +1126,7 @@ def show_products(alert, choices):
             )
             show_products_dialog(
                 current_channel(),
-                family or 'Sin familia',
+                family,
                 average,
                 scope,
                 family_rows,
@@ -1191,12 +1145,11 @@ def show_products_section(choices):
     no longer redraw the map and steps 1 to 3. D-489, D-491: ▲ or ▼ shows only the chosen family's sharp rises
     or drops in step 4; choosing a family again brings back every product. The alert is read here, because this
     part reruns without the page. D-541: Streamlit keeps `choices` from the last run of the page for each rerun."""
-    chosen = st.query_params.get('alerta') if choices['family_open'] else None
+    chosen = st.query_params.get('alerta')
     chosen = chosen if chosen in ALERT_KINDS else None
     show_alert_line(
         choices['week'],
-        choices['products_family'],
-        choices['family_open'],
+        choices['family'],
         chosen,
         choices['place'],
         rerun_scope='fragment',
@@ -1207,7 +1160,7 @@ def show_products_section(choices):
     show_products(chosen, choices)
 
 
-def show_market_overview(mode, prefix):
+def show_market_overview():
     """Map, movement by family and products of one family on one screen (D-092)."""
     # Streamlit reruns this file without reimporting helpers; keep the live page
     # in sync when the dashboard markup changes during development.
@@ -1230,29 +1183,15 @@ def show_market_overview(mode, prefix):
     averages = home_mockup.family_averages(model['family_rows'])
     families = [family for family, _, _ in averages]
     family = st.query_params.get('familia')
-    choices = families + [ALL_VALUES]  # D-450: «Toda la canasta» is chosen like a family and shows every product
-    if family not in choices:
-        family = families[0] if families else None
+    if family not in families:
+        family = ALL_VALUES  # D-450, D-585: «Toda la canasta», every product, until a family is chosen
     scope = 'todo Chile' if region == ALL_VALUES else home_mockup.short_region(region)
-    # D-352, D-372: in every view (user, professional and author) the panels 2 and 3 wait for the step before them.
-    # D-531: only a click of this session opens a step; the address alone (a reload, a restored tab) opens nothing,
-    # and choosing a profile again brings every step back to waiting (reset_home_steps).
-    region_open = bool(st.session_state.get(scoped(HOME_REGION_DONE)))
-    family_open = bool(st.session_state.get(scoped(HOME_FAMILY_DONE)))
-    if not family_open:
-        family = None  # no family is chosen for the reader
-    products_family = family or (families[0] if families else None)  # what the locked table shows, dimmed
-
-    flash = st.session_state.pop(scoped(HOME_FLASH), None)
-    palette = charts.get_palette(mode)
     if st.session_state.get('home_products_search'):
         st.session_state[scoped(HOME_SEARCHED)] = (
             True  # D-372: once someone typed, the search stops glowing for the visit
         )
-    st.markdown(
-        build_steps_css(palette, region_open, family_open, flash, st.session_state.get(scoped(HOME_SEARCHED))),
-        unsafe_allow_html=True,
-    )
+    if st.session_state.get(scoped(HOME_SEARCHED)):
+        st.markdown(f'<style>{SEARCH_STILL_CSS}</style>', unsafe_allow_html=True)
 
     # D-264: the only header of the Resumen, one thin bar.
     with st.container(key="home_bar", horizontal=True, vertical_alignment="center"):
@@ -1310,13 +1249,12 @@ def show_market_overview(mode, prefix):
         '<div class="greenocean-mockup">'
         + home_mockup.regional_map(
             regional_rows,
-            lambda chosen: build_overview_link(week, chosen, family, 'region'),
+            lambda chosen: build_overview_link(week, chosen, family),
             model['week_label'],
             model['previous_label'],
             None if region == ALL_VALUES else region,
             step=1,
-            all_link=build_overview_link(week, None, family, 'region'),
-            prompt=not region_open,
+            all_link=build_overview_link(week, None, family),
         )
         + '</div>',
         unsafe_allow_html=True,
@@ -1326,7 +1264,6 @@ def show_market_overview(mode, prefix):
     with detail_column:
         channel_column, family_column = st.container(key='home_top').columns([0.35, 0.65], gap='small')
         with channel_column, st.container(key='home_channels'):
-            # D-494: step 2 waits for the region dimmed, without a padlock of its own: step 3 already says what to do
             st.markdown(
                 '<div class="greenocean-mockup">'
                 + home_mockup.channel_list(
@@ -1341,17 +1278,11 @@ def show_market_overview(mode, prefix):
                 unsafe_allow_html=True,
             )
         with family_column, st.container(key='home_families'):
-            if not region_open:
-                st.markdown(
-                    f'<div class="greenocean-mockup">{home_mockup.lock_overlay(3)}</div>', unsafe_allow_html=True
-                )
             st.markdown(
                 '<div class="greenocean-mockup">'
                 + home_mockup.family_movement(
                     model['family_rows'],
-                    lambda chosen: build_overview_link(
-                        week, None if region == ALL_VALUES else region, chosen, 'family'
-                    ),
+                    lambda chosen: build_overview_link(week, place, chosen),
                     family,
                     scope,
                     home_mockup.movement_note(model),
@@ -1361,9 +1292,7 @@ def show_market_overview(mode, prefix):
                     if basket_value is None
                     # D-506: the counts behind the median, from the same comparable prices
                     else (basket_value, basket_trend, home_mockup.basket_counts(model['family_rows'])),
-                    basket_link=build_overview_link(
-                        week, None if region == ALL_VALUES else region, ALL_VALUES, 'family'
-                    ),
+                    basket_link=build_overview_link(week, place, ALL_VALUES),
                 )
                 + '</div>',
                 unsafe_allow_html=True,
@@ -1374,8 +1303,6 @@ def show_market_overview(mode, prefix):
                 'week': week,
                 'region': region,
                 'family': family,
-                'family_open': family_open,
-                'products_family': products_family,
                 'model': model,
                 'scope': scope,
                 'place': place,
@@ -1401,13 +1328,14 @@ def show_market_overview(mode, prefix):
 def show_home_page(mode):
     """«Semanal» (D-494): its optional step 2 draws the whole page with one channel's prices and that channel's own latest
     week (D-405); without a channel, every channel in the week both sources published (D-356)."""
+    start_home()
     apply_home_link_click()  # before the channel is read: a click on step 2 changes it
     channel = st.query_params.get(CHANNEL_PARAMETER)
     known = {card["channel"] for card in read_channel_cards(get_database_version())}
     token = PRICE_SCOPE.set(channel) if channel in known else None
     try:
         with st.container(key="market_dashboard"):
-            show_market_overview(mode, "home")
+            show_market_overview()
     finally:
         if token is not None:
             PRICE_SCOPE.reset(token)

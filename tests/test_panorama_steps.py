@@ -1,4 +1,4 @@
-"""The reading order of the Dashboard (D-352, D-372): numbered panels, «Todo Chile», locks in every view, the search,
+"""The reading order of the Dashboard (D-352, D-372): numbered panels, the view it opens on, the search,
 trends and the basket."""
 
 import re
@@ -11,7 +11,8 @@ from streamlit.testing.v1 import AppTest
 from bi import charts, dashboard, home_mockup, queries
 
 # region Constants
-FAMILY_CLICK = "?_home_region=Todas&_home_week=2026-10-12&familia=Frutas&_home_step=family"
+FAMILY_CLICK = "?_home_region=Todas&_home_week=2026-10-12&familia=Frutas"
+WHOLE_BASKET = '<span class="mock-products-family">Toda la canasta</span>'
 # endregion
 
 
@@ -26,7 +27,7 @@ LINK = (
 # endregion
 
 
-# region The steps of the Dashboard open in order (D-352, D-372)
+# region The steps of the Dashboard and the view it opens on (D-352, D-372, D-585)
 def draw(profile, link=None, query=None, state=None):
     script = (
         f"import sys\nsys.path.insert(0, {str(PROJECT_DIR)!r})\nimport streamlit as st\nfrom bi import dashboard\n"
@@ -47,8 +48,12 @@ def page(app):
 
 
 @needs_database
-def test_d352_in_the_user_view_panels_two_and_three_start_locked_with_no_region_or_family_chosen():
-    app = draw("consulta")
+@pytest.mark.parametrize(
+    "profile, state",
+    [("consulta", {}), ("profesional", {}), ("profesional", {"admin_unlocked": True, "quality_alert_seen": True})],
+)
+def test_d585_every_view_opens_on_all_of_chile_and_the_whole_basket_with_its_products(profile, state):
+    app = draw(profile, state=state)
     text = page(app)
     assert not app.exception
     for step in (  # D-494: the channel, optional, is step 2
@@ -58,50 +63,25 @@ def test_d352_in_the_user_view_panels_two_and_three_start_locked_with_no_region_
         "4</b><span>Productos",
     ):
         assert step in text, step
-    assert (
-        "Elige primero una región" in text and "Elige primero una familia" in text
-    )  # both phrases, with their padlock
-    assert text.count('class="mock-lock"') == 2  # D-494: the channels wait dimmed; the families' padlock says why
-    assert ".st-key-home_channels" in text and ".st-key-home_families" in text and ".st-key-home_products" in text
-    assert "saturate(.4)" in text
-    assert re.search(r'mock-movement-row (rise|fall|neutral) selected', text) is None  # no family preselected
-    assert "Clic en una región o en <b>Todo Chile</b>" in text and 'class="mock-all-chile"' in text
-    assert all(box.disabled for box in app.text_input if box.key == "home_products_search")  # nothing to type yet
+    assert "Viendo: <b>todo Chile</b>" in text and 'class="mock-all-chile selected"' in text
+    assert WHOLE_BASKET in text and 'aria-checked="true"' in text
+    assert re.search(r"mock-movement-row (rise|fall|neutral) selected", text) is None  # no family of its own
+    assert text.count("Ver cálculo") > 0  # the products are there to read without a click
+    assert not any(box.disabled for box in app.text_input if box.key == "home_products_search")
 
 
 @needs_database
-def test_d352_todo_chile_opens_step_two_a_family_opens_step_three_and_an_open_step_never_locks_again():
-    region = draw("consulta", link="?_home_region=Todas&_home_week=2026-10-12&_home_step=region")
-    text = page(region)
-    assert region.session_state["home_region_done"] and "Elige primero una región" not in text
-    assert "Elige primero una familia" in text  # step 3 still waits
-    assert "mock-unlock" not in text or region.session_state.get("home_flash") is None  # the light is shown once
-    family = draw("consulta", link="?_home_region=Todas&_home_week=2026-10-12&familia=Frutas&_home_step=family")
+def test_d352_a_family_click_shows_its_products_and_a_region_keeps_them():
+    family = draw("consulta", link=FAMILY_CLICK)
     text = page(family)
-    assert family.session_state["home_family_done"] and "Elige primero" not in text
-    assert 'class="mock-lock"' not in text  # D-446: the Dashboard keeps the three panels, nothing folds
+    assert not family.exception and '<span class="mock-products-family">Frutas</span>' in text
     assert re.search(r"mock-movement-row (rise|fall|neutral) selected", text) and 'class="mock-chosen"' not in text
-    # Changing the region afterwards keeps both open: the flags stay in the session.
-    again = draw(
-        "consulta",
-        state={"home_region_done": True, "home_family_done": True},
-        query={"_home_region": "Región Metropolitana de Santiago"},
+    region = draw(
+        "consulta", link="?_home_region=Región+Metropolitana+de+Santiago&_home_week=2026-10-12&familia=Frutas"
     )
-    assert 'class="mock-lock"' not in page(again) and not again.exception
-
-
-@needs_database
-def test_d372_the_professional_and_the_author_wait_for_each_step_like_the_user():
-    for state in ({}, {"admin_unlocked": True, "quality_alert_seen": True}):
-        app = draw("profesional", state=state)
-        text = page(app)
-        assert not app.exception and "1</b><span>Elige una región" in text and "4</b><span>Productos" in text
-        assert text.count('class="mock-lock"') == 2 and "Elige primero una región" in text and "saturate(.4)" in text
-        assert all(box.disabled for box in app.text_input if box.key == "home_products_search")
-        assert re.search(r"mock-movement-row (rise|fall|neutral) selected", text) is None  # no family preselected
-    done = draw("profesional", state={"home_region_done": True, "home_family_done": True})
-    assert 'class="mock-lock"' not in page(done)
-    assert not any(box.disabled for box in done.text_input if box.key == "home_products_search")
+    text = page(region)
+    assert not region.exception and "Viendo: <b>Metropolitana</b>" in text
+    assert '<span class="mock-products-family">Frutas</span>' in text
 
 
 def test_d372_each_step_opens_with_its_number_in_a_big_circle_and_a_readable_text():
@@ -132,13 +112,9 @@ def test_d450_the_search_glows_in_fluorescent_green_apart_from_the_blue_of_falls
             ':focus-within [data-testid="stTextInputRootElement"]' in css and "input:not(:placeholder-shown)" in css
         )  # click, letter
         assert (
-            '@media (prefers-reduced-motion:reduce) {.st-key-home_families,.st-key-home_products,'
-            '.st-key-home_products_search [data-testid="stTextInputRootElement"] {animation:none!important;}}' in css
+            '@media (prefers-reduced-motion:reduce) {.st-key-home_products_search [data-testid="stTextInputRootElement"] {animation:none!important;}}'
+            in css
         )
-    palette = charts.get_palette(charts.THEMES[0])
-    stopped = '.st-key-home_products_search [data-testid="stTextInputRootElement"] {animation:none!important;}'
-    assert stopped in dashboard.build_steps_css(palette, True, True, None, searched=True)
-    assert stopped not in dashboard.build_steps_css(palette, True, True, None)
 
 
 def test_d450_the_whole_basket_row_is_the_median_of_every_comparable_price_and_is_ticked_like_a_box():
@@ -178,10 +154,9 @@ def test_d450_the_whole_basket_row_is_the_median_of_every_comparable_price_and_i
 
 @needs_database
 def test_d450_ticking_the_whole_basket_opens_every_product_of_the_week():
-    app = draw("consulta", link="?_home_region=Todas&_home_week=2026-10-12&familia=Todas&_home_step=family")
+    app = draw("consulta", link="?_home_region=Todas&_home_week=2026-10-12&familia=Todas")
     text = page(app)
-    assert not app.exception and app.session_state["home_family_done"] and 'class="mock-lock"' not in text
-    assert '<span class="mock-products-family">Toda la canasta</span>' in text
+    assert not app.exception and WHOLE_BASKET in text
     families = set(re.findall(r'<a class="mock-movement-row (?:rise|fall|neutral)', text))
     assert families and 'aria-checked="true"' in text
 
@@ -212,7 +187,7 @@ def test_d352_the_trends_are_calculated_from_the_weekly_variations_last_eight_we
 @needs_database
 def test_d446_the_dashboard_never_folds_its_steps_when_a_family_is_chosen():
     # D-408 folds the steps only on a channel page; the Dashboard keeps the map, the families and the table together.
-    app = draw("profesional", state={"home_region_done": True, "home_family_done": True}, link=FAMILY_CLICK)
+    app = draw("profesional", link=FAMILY_CLICK)
     text = page(app)
     assert not app.exception
     assert 'class="mock-chile-map"' in text and re.search(r"mock-movement-row (rise|fall|neutral) selected", text)
@@ -294,26 +269,35 @@ def test_d506_the_basket_says_why_its_median_reads_as_it_does():
 
 # region Back to the start and the parts that rerun alone (D-531, D-532)
 @needs_database
-def test_d531_a_reload_or_a_profile_change_brings_the_dashboard_back_to_its_initial_state():
-    """The address alone (a reload, a tab the browser restores) opens no step; a channel link carries the steps of the
-    session into the channel; choosing a profile again resets the steps and the address."""
-    locked = draw("consulta", query={"_home_region": "Todas", "familia": "Frutas"})
-    assert "Elige primero una región" in page(locked) and not locked.session_state.get("home_region_done")
-    done = {"home_region_done": True, "home_family_done": True}
-    channel = draw("consulta", state=done, link="?_home_region=Todas&familia=Frutas&canal=Feria+libre")
-    assert channel.session_state.get("home_region_done@Feria libre") and channel.session_state.get(
-        "home_family_done@Feria libre"
-    )
+def test_d531_a_reload_or_a_profile_change_brings_the_dashboard_back_to_its_initial_view():
+    """A reload is a new session that keeps the address: the region, family, alert and channel it names do not count
+    (D-585). A choice made in the session does, and choosing a profile again forgets every one."""
+    chosen = {
+        "_home_region": "Región de Valparaíso",
+        "familia": "Frutas",
+        "canal": "Feria libre",
+        "alerta": dashboard.RISE,
+    }
+    old_choices = {"dashboard_region": "Región de Valparaíso", "home_products_direction": "Subidas"}
+    for state in ({}, old_choices):  # a reload; a profile change in the same session
+        app = draw("consulta", query=chosen, state=state)
+        text = page(app)
+        assert not app.exception and "Viendo: <b>todo Chile</b>" in text and WHOLE_BASKET in text
+        assert not set(chosen) & set(app.query_params)
+        assert app.session_state["home_products_direction"] == "Todo"
+    kept = page(draw("consulta", query={"_home_region": "Región de Valparaíso"}, state={"home_started": True}))
+    assert "Viendo: <b>Valparaíso</b>" in kept
+    channel = draw("consulta", link="?_home_region=Todas&familia=Frutas&canal=Feria+libre")
     assert channel.query_params["canal"] == "Feria libre" and not channel.exception
     script = (
         f"import sys\nsys.path.insert(0, {str(PROJECT_DIR)!r})\nimport streamlit as st\nfrom bi import dashboard\n"
-        "st.session_state.update({'home_region_done': True, 'home_family_done': True, 'home_region_done@Feria libre': True})\n"
-        "st.query_params.update({'_home_region': 'Todas', 'familia': 'Frutas', 'canal': 'Feria libre', 'alerta': 'rise'})\n"
+        "st.session_state['home_started'] = True\n"
+        f"st.query_params.update({chosen!r})\n"
         "dashboard.choose_profile('profesional', 'bi')\n"
     )
     reset = AppTest.from_string(script, default_timeout=90).run()
-    assert not reset.exception and not [key for key in reset.session_state if str(key).startswith("home_")]
-    assert not {"_home_region", "familia", "canal", "alerta"} & set(reset.query_params)
+    assert not reset.exception and "home_started" not in reset.session_state
+    assert not set(chosen) & set(reset.query_params)
 
 
 def test_d532_the_alert_line_and_step_four_rerun_alone_without_the_map_and_the_first_steps():

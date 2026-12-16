@@ -3000,6 +3000,58 @@
           "referencia": "D-584"
         }
       ]
+    },
+    {
+      "id": "F-52",
+      "categoria": "código",
+      "falla": [
+        "Con «Toda la canasta», la tabla de «Productos» mostraba solo los nombres y dejaba los precios fuera de la vista",
+        "With «The whole basket», the «Products» table showed only the names and left the prices out of sight"
+      ],
+      "deteccion": [
+        "Se vio al medir en el navegador la nueva vista inicial de «Semanal», y ya estaba en la captura del autor",
+        "Seen when measuring the new opening view of «Weekly» in the browser, and already in the author's screenshot"
+      ],
+      "causa": "interna",
+      "causa_raiz": [
+        "El texto «Envase comparado» va en una sola línea, y el más largo ensanchaba toda la columna «Producto»",
+        "The «Package compared» text is one unbroken line, and the longest one widened the whole «Product» column"
+      ],
+      "severidad": "media",
+      "contencion": [
+        "Las cifras estaban bien; se veían al desplazar la tabla hacia el lado o al ampliarla",
+        "The figures were right; they were seen by scrolling the table sideways or enlarging it"
+      ],
+      "correctiva": [
+        "La columna «Producto» toma solo el ancho que dejan las demás; medido en el navegador en cuatro tamaños",
+        "The «Product» column takes only the width the others leave; measured in the browser at four sizes"
+      ],
+      "estacion": 15,
+      "caso_real": "D-585",
+      "ocurrencias": [
+        {
+          "fecha": "2026-12-16",
+          "ocurrencia": [
+            "En una ventana de 1459 px, la tabla medía 1212 px dentro de un espacio de 803 px.",
+            "In a 1459 px window, the table was 1212 px wide inside a space of 803 px."
+          ],
+          "diagnostico": [
+            "Un huevo con cinco envases comparados estiraba la columna a 692 px.",
+            "An egg product with five packages compared stretched the column to 692 px."
+          ],
+          "solucion": [
+            "Una regla de CSS limita la columna, y el envase largo se corta con «…».",
+            "A CSS rule limits the column, and a long package is cut with «…»."
+          ],
+          "comentario": [
+            "Medir la tabla también con toda la canasta, no solo con una familia.",
+            "Measure the table with the whole basket too, not only with one family."
+          ],
+          "estacion": 15,
+          "estado": "resuelta",
+          "referencia": "D-585"
+        }
+      ]
     }
   ]
 }

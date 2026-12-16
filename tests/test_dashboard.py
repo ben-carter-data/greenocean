@@ -20,7 +20,7 @@ ALL_PAGES = [p for views in dashboard.WINDOWS.values() for p in views]
 # The home page opens on the latest week and its most moved family, both of which
 # change every Tuesday; tests that read figures pin the week of 2026-10-05.
 PINNED_HOME = {"_home_region": "Todas", "_home_week": "2026-10-05", "familia": "Hortalizas"}
-HOME_DONE = {dashboard.HOME_REGION_DONE: True, dashboard.HOME_FAMILY_DONE: True}  # D-531: chosen in the session
+HOME_OPEN = {dashboard.HOME_STARTED: True}  # D-585: the address counts only once the session started
 # D-409: the administration links live in «Configuración», read from the runbook's GitHub guide.
 ADMIN_ADDRESSES = ["https://github.com/settings/personal-access-tokens", "https://share.streamlit.io"]
 FAKE_TOKEN = "github_pat_FAKE_SECRET_123"
@@ -169,7 +169,7 @@ def test_hover_hint_is_plain_text_and_escaped():
 @needs_database
 def test_dashboard_opens_with_data_and_diagrams_have_their_own_page():
     # D-446: the Dashboard never folds its steps, so the three panels are always together.
-    app = draw_page(dashboard.HOME_PAGE, query=PINNED_HOME, state=HOME_DONE)
+    app = draw_page(dashboard.HOME_PAGE, query=PINNED_HOME, state=HOME_OPEN)
     assert not app.exception and not app.tabs
     texts = " ".join(block.value for block in app.markdown)
     assert (
@@ -921,7 +921,7 @@ def read_product_names(app):
 def test_d093_search_ignores_case_and_accents_and_matches_the_start_of_any_word():
     app = AppTest.from_file(DASHBOARD_FILE, default_timeout=60)
     app.query_params.update(PINNED_HOME)
-    for key, value in HOME_DONE.items():
+    for key, value in HOME_OPEN.items():
         app.session_state[key] = value
     app.run()
     assert not app.exception
@@ -1083,7 +1083,7 @@ def test_return_context_restores_only_supported_selection_fields():
 def product_rows(app):
     """Each row of the products table of step 4: whether it rests on one quote or one region, and its change."""
     markup = ' '.join(block.value for block in app.markdown)
-    table = re.search(r'<div class="mock-products-table".*?</table>', markup).group(0)
+    table = re.search(r'<div class="mock-products-table[ "].*?</table>', markup).group(0)
     return [
         # D-327: a change on one quote or on one region goes last; only the first carries the mark in the row,
         # the second says «Ver cálculo · 1 de N regiones».
@@ -1101,7 +1101,7 @@ def product_changes(app):
 @needs_database
 def test_summary_ranking_orders_change_rows_and_keep_real_prices_visible():
     app = AppTest.from_file(DASHBOARD_FILE, default_timeout=60)
-    app.session_state["home_region_done"] = app.session_state["home_family_done"] = True  # D-372: steps 1 and 2 done
+    app.session_state["home_started"] = True  # D-585: else the address does not count
     app.run()
     assert not app.exception
     assert app.selectbox(key='home_products_direction').options == ['Todo', 'Subidas', 'Bajadas']
@@ -1333,8 +1333,7 @@ def test_d100_alert_dialog_is_styled_from_every_page_not_only_the_summary():
     markup = ' '.join(block.value for block in app.get('html')) + ' '.join(c.value for c in app.markdown)
     assert '.mock-level.rise-3' in markup and '.mock-alert-scope' in markup
     app.query_params.update({'_home_region': dashboard.ALL_VALUES, 'familia': 'Frutas'})  # D-491: after a family
-    app.session_state[dashboard.scoped(dashboard.HOME_REGION_DONE)] = True  # D-530: chosen in this visit
-    app.session_state[dashboard.scoped(dashboard.HOME_FAMILY_DONE)] = True
+    app.session_state[dashboard.HOME_STARTED] = True  # D-585: else the address does not count
     app.run()
     app.button(key='home_alert_trigger').click().run()
     assert not app.exception
@@ -1377,9 +1376,9 @@ def test_d128_the_price_alert_closes_the_list_in_red_away_from_the_github_mark()
     app = AppTest.from_file(DASHBOARD_FILE, default_timeout=60).run()
     assert not app.exception
     alert = app.button(key="home_alert_trigger")
-    # D-491: the alerts wait for a family, and say so
-    assert re.fullmatch(r"▲ \d+ alzas? fuertes?", alert.label) and alert.disabled
-    assert alert.help == "Elige primero una familia."
+    # D-585: the page opens on the whole basket, so the alerts of the week can be pressed from the start
+    assert re.fullmatch(r"▲ \d+ alzas? fuertes?", alert.label)
+    assert alert.disabled == alert.label.startswith("▲ 0 ")
     drop = app.button(key="home_drop_trigger")  # D-477: the sharp drops, a green chip beside it
     assert re.fullmatch(r"▼ \d+ bajas? fuertes?", drop.label) and drop not in app.sidebar.button
     # D-169: the trigger sits on top of the Resumen, out of the sidebar.

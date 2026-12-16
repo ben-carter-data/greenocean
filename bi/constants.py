@@ -536,15 +536,23 @@ KPI_PRESENTATION = {
 HOME_LINK_PARAMETERS = ("_home_region", "_home_week", "familia", "alerta", "canal")  # D-489 alerts; D-494 channel
 
 
-# D-352: the reading order of the Dashboard. A map or «Todo Chile» click completes step 1, a family click step 2; for the
-# user view the panels 2 and 3 stay locked until the step before them is done, and a step done is never locked again.
-HOME_STEP_PARAMETER = "_home_step"
-
-
-HOME_REGION_DONE, HOME_FAMILY_DONE, HOME_FLASH = "home_region_done", "home_family_done", "home_flash"
+# D-585: set once «Semanal» opened in this session on all of Chile and the whole basket. Without it (a reload, a profile
+# change) the address and the old choices do not count, and the page starts from that view again.
+HOME_STARTED = "home_started"
 
 
 HOME_SEARCHED = "home_searched"  # D-372
+
+
+# D-585: what a visitor chose or typed in «Semanal», forgotten when the page starts again (each channel keeps its own)
+HOME_CHOICE_KEYS = (
+    "dashboard_region",
+    "dashboard_week",
+    "mock_focus_seen",
+    "home_products_search",
+    "home_products_direction",
+    HOME_SEARCHED,
+)
 
 
 RUN_WINDOW_OPEN = "run_window_open"
@@ -602,8 +610,8 @@ RETURN_TARGET = "return_target"
 HISTORY_LIMIT = 30
 
 
-# Besides its address, a page is its report filters and the Dashboard's steps (each channel keeps its own, «key@canal»).
-HISTORY_STATE_KEYS = {*RETURN_CONTEXT_KEYS, HOME_REGION_DONE, HOME_FAMILY_DONE, HOME_SEARCHED}
+# Besides its address, a page is its report filters and the state of «Semanal» (each channel keeps its own, «key@canal»).
+HISTORY_STATE_KEYS = {*RETURN_CONTEXT_KEYS, HOME_STARTED, HOME_SEARCHED}
 
 
 # D-213: one section per kind of reader, open by default; each page lives in exactly one section.
