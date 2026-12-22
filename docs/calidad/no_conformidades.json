@@ -189,7 +189,10 @@
       "fecha": "2026-12-15",
       "causa": "",
       "accion": "",
-      "estado": ""
+      "estado": [
+        "resuelta automáticamente, informe N° 30",
+        "resolved automatically, report No. 30"
+      ]
     },
     {
       "informe": 27,
@@ -198,7 +201,10 @@
       "fecha": "2026-12-16",
       "causa": "",
       "accion": "",
-      "estado": ""
+      "estado": [
+        "resuelta automáticamente, informe N° 30",
+        "resolved automatically, report No. 30"
+      ]
     },
     {
       "informe": 28,
@@ -207,7 +213,10 @@
       "fecha": "2026-12-16",
       "causa": "",
       "accion": "",
-      "estado": ""
+      "estado": [
+        "resuelta automáticamente, informe N° 30",
+        "resolved automatically, report No. 30"
+      ]
     },
     {
       "informe": 29,
@@ -216,7 +225,10 @@
       "fecha": "2026-12-16",
       "causa": "",
       "accion": "",
-      "estado": ""
+      "estado": [
+        "resuelta automáticamente, informe N° 30",
+        "resolved automatically, report No. 30"
+      ]
     }
   ]
 }
